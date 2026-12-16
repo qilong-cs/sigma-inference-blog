@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bringing SIGMA to SGLang: efficient serving for continuous diffusion language models, with diffusion-only and self-speculative decoding.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Towards Super-fast Serving of Continuous Diffusion Language Models">
+  <meta property="og:description" content="Bringing SIGMA to SGLang. 4.70× single-request latency speedup and 3.20× peak throughput speedup with DDIM-8.">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Towards Super-fast Serving of Continuous Diffusion Language Models</title>
+  <style>
+    :root{--ink:#20202b;--muted:#656575;--line:#e3e3eb;--paper:#fff;--surface:#f6f6fa;--dark:#242332;--purple:#DDB5FF;--green:#71A47D;--link:#66429a;--max:1040px;--reading:860px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}a{color:var(--link);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible{outline:3px solid #a77cd4;outline-offset:4px}header,main,footer{max-width:var(--max);margin:auto;padding-inline:28px}.hero{text-align:center;padding-top:68px;padding-bottom:28px}.eyebrow{font-size:.76rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 22px}h1{font-size:clamp(2.25rem,4.7vw,3.85rem);line-height:1.13;letter-spacing:-.047em;font-weight:760;max-width:1000px;margin:0 auto 16px;text-wrap:balance}.subtitle{font-size:clamp(1.15rem,2.3vw,1.6rem);color:#694993;margin:0 0 25px;font-weight:550}.authors{font-size:1.02rem;line-height:1.85;max-width:800px;margin:0 auto 3px}.affiliation{color:var(--muted);margin:0 0 22px;font-size:.96rem}.actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.action{display:inline-flex;align-items:center;gap:9px;text-decoration:none;border-radius:7px;padding:9px 18px;font-size:.9rem;font-weight:650;line-height:1.5;border:1px solid var(--line);color:var(--ink)}.action.primary{background:var(--dark);border-color:var(--dark);color:white}.action:hover{background:#ece9f2}.action.primary:hover{background:#39354b}.action svg{width:18px;height:18px;fill:currentColor}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#454354;border:1px solid #454354;border-radius:14px;overflow:hidden;margin-top:38px;text-align:center}.metric{background:var(--dark);color:white;padding:28px 16px 24px}.metric-top{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#bcb8ce;font-weight:650}.metric-value{font-size:clamp(3.5rem,8vw,6.1rem);font-weight:780;line-height:1.05;letter-spacing:-.065em;color:var(--purple);font-variant-numeric:tabular-nums;margin:9px 0 14px}.metric-name{font-weight:650;font-size:1.06rem;line-height:1.4;margin-bottom:7px}.metric-detail{font-size:1rem;color:#ebe9f1;font-variant-numeric:tabular-nums}.metric-workload{font-size:.81rem;color:#bcb8ce;margin-top:5px}.note,figcaption{font-size:.84rem;line-height:1.55;color:var(--muted);text-align:center;margin:11px 0 0}.demo{margin:28px 0 0}.demo video{width:100%;display:block;aspect-ratio:16/9;border-radius:11px;background:var(--dark)}.demo figcaption a{margin-left:8px}.nav{display:flex;justify-content:center;gap:18px 25px;flex-wrap:wrap;font-size:.86rem;padding:18px 0;margin:29px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.nav a{text-decoration:none;font-weight:550;color:var(--muted)}.nav a:hover{color:var(--link)}article{max-width:var(--reading);margin:0 auto;padding-top:8px}section{margin:44px 0}h2{font-size:clamp(1.5rem,3vw,2.08rem);line-height:1.25;letter-spacing:-.028em;margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line);font-weight:720}h3{font-size:1.42rem;line-height:1.35;letter-spacing:-.02em;margin:31px 0 14px}h4{font-size:1.11rem;line-height:1.45;margin:23px 0 9px}p{margin:0 0 16px}strong{font-weight:700}figure{margin:24px 0}article figure img{width:100%;height:auto;display:block;background:var(--dark);border-radius:10px}article figure.wide{margin-inline:calc((var(--reading) - var(--max))/2 + 28px)}ul{padding-left:23px;margin:12px 0}li{padding-left:3px;margin-bottom:12px}.citation{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:9px;overflow:hidden}.citation-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:9px 13px;color:var(--muted);font-size:.78rem;font-weight:600}.copy{border:1px solid #d7d5df;background:white;color:var(--ink);border-radius:5px;font:inherit;padding:4px 11px;cursor:pointer}.copy:hover{background:#ece9f2}pre{margin:0;padding:17px;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}footer{font-size:.85rem;color:var(--muted);text-align:center;padding-top:22px;padding-bottom:38px;border-top:1px solid var(--line);margin-top:50px}footer a{color:inherit} .skip{position:absolute;left:12px;top:-70px;padding:7px 12px;background:white;z-index:10}.skip:focus{top:10px}
+    @media(max-width:960px){article figure.wide{margin-inline:0}}@media(max-width:600px){header,main,footer{padding-inline:17px}.hero{padding-top:40px}.eyebrow{margin-bottom:16px}.authors{font-size:.92rem}.metric{padding:20px 8px 18px}.metric-value{font-size:clamp(2.8rem,12vw,4rem)}.metric-name{font-size:.86rem}.metric-detail{font-size:.76rem}.metric-top,.metric-workload{font-size:.69rem}.metrics{margin-top:28px}.nav{gap:9px 15px}body{font-size:16px}section{margin:34px 0}.demo{margin-top:23px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  
+    /* Two-line headline on desktop; natural wrapping on narrow screens. */
+    h1{font-size:clamp(2.25rem,4.2vw,3.25rem)}
+    .headline-line{display:block}
+    @media(min-width:900px){.headline-line{white-space:nowrap}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#article">Skip to article</a>
+<header class="hero" id="top">
+  <p class="eyebrow">Texas A&amp;M University · Research Blog</p>
+  <h1><span class="headline-line">Towards Super-fast Serving of</span>
+    <span class="headline-line">Continuous Diffusion Language Models</span></h1>
+  <p class="subtitle">Bringing SIGMA to SGLang</p>
+  <p class="authors"><a href="https://qilong-cs.github.io/">Qilong Wang</a>, <a href="https://shubhamprshr27.github.io">Shubham Parashar</a>, <a href="https://wendioooo.github.io">Wendi Yu</a>, <a href="https://atharvchagi.github.io/#bio">Atharv Chagi</a>, <a href="https://dileepkalathil.github.io">Dileep Kalathil</a>, <a href="https://people.tamu.edu/~sji/">Shuiwang Ji</a></p>
+  <p class="affiliation">Texas A&amp;M University</p>
+  <div class="actions">
+    <a class="action primary" href="https://github.com/qilong-cs/sglang-cdlm-inference"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.14.68-3.8-1.33-3.8-1.33-.52-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1.01 1.72 2.64 1.22 3.28.93.1-.73.4-1.22.72-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.15A10.76 10.76 0 0 1 12 6.15c.96 0 1.92.13 2.82.38 2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.8 1.15 3.03 0 4.32-2.63 5.27-5.15 5.55.41.36.77 1.03.77 2.08v3.1c0 .31.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg>Code</a>
+    <a class="action" href="#citation">Citation</a>
+  </div>
+  <div class="metrics" aria-label="DDIM-8 serving benchmark highlights">
+    <div class="metric"><div class="metric-top">DDIM-8</div><div class="metric-value">4.70×</div><div class="metric-name">Single-Request Latency Speedup</div><div class="metric-detail">4.01 s → 0.85 s</div><div class="metric-workload">Synthetic</div></div>
+    <div class="metric"><div class="metric-top">DDIM-8</div><div class="metric-value">3.20×</div><div class="metric-name">Peak Throughput Speedup</div><div class="metric-detail">227.24 → 726.61 tokens/s</div><div class="metric-workload">ShareGPT</div></div>
+  </div>
+  <p class="note">Compared with the corresponding Hugging Face baselines.</p>
+  <figure class="demo">
+    <video controls autoplay loop muted playsinline preload="metadata" aria-label="Single-request generation comparison using DDIM-32 with a maximum generation length of 512 tokens"><source src="./demo/ddim32_generation_demo.mp4" type="video/mp4">Your browser does not support embedded video. <a href="./demo/ddim32_generation_demo.mp4">Download the demo.</a></video>
+    <figcaption>Single-request generation comparison using DDIM-32 with a maximum generation length of 512 tokens. <a href="./demo/ddim32_generation_demo.mp4">Download video</a></figcaption>
+  </figure>
+  <nav class="nav" aria-label="Article sections"><a href="#motivation">Motivation</a><a href="#how-it-works">How It Works</a><a href="#results">Results</a><a href="#to-be-done">To Be Done</a><a href="#looking-ahead">Looking Ahead</a><a href="#citation">Citation</a></nav>
+</header>
+<main id="article"><article>
+<section id="motivation">
+<h2>Why Efficient Serving for Continuous Diffusion?</h2>
+<p><a href="https://arxiv.org/abs/2610.02665">Nemotron-Labs-Sigma</a> demonstrates the potential of continuous diffusion language models (CDLMs) at the 3B and 8B parameter scales, showcasing efficient few-step generation with competitive reasoning and coding capabilities. However, as with autoregressive language models, realizing the practical potential of CDLMs requires efficient inference and scalable serving infrastructure.</p>
+<p>This repository provides the first native implementation of Sigma in SGLang, enabling the research community to efficiently serve and experiment with large-scale CDLMs. By optimizing computation both <strong>within and across requests</strong>, our implementation achieves a <strong>4.70× single-request latency speedup</strong> on synthetic workloads and a <strong>3.20× peak throughput speedup</strong> on ShareGPT over the Hugging Face eager implementation, using DDIM-8 sampling.</p>
+</section>
+<section id="how-it-works">
+<h2>How It Works</h2>
+<p>SIGMA generates multiple tokens in parallel by iteratively refining latent states in continuous space. To make this process efficient, we optimize both the denoising computation within each request and the scheduling of concurrent requests.</p>
+<figure class="wide"><img src="./figures/cdlm_architecture.png" alt="Native SIGMA support in SGLang: diffusion-only decoding with intra-request and inter-request optimizations, and self-speculative decoding." width="4200" height="2100" loading="lazy"></figure>
+<h3 id="diffusion-only">1. Diffusion-Only Decoding</h3>
+<p>Our inference engine supports both DDIM and DDPM sampling.</p>
+<h4>1.1. Intra-Request Optimization</h4>
+<p>Each diffusion block requires multiple model evaluations before producing discrete tokens. Small overheads in a single forward pass can therefore become expensive over the entire generation process.</p>
+<p>Intermediate denoising steps only need continuous embedding estimates to update latent states. Vocabulary logits are needed at the final decoding step for token selection. We separate these two computation paths to avoid unnecessary computation and intermediate materialization.</p>
+<p>We also batch classifier-free guidance, pack and fuse operators, and use CUDA Graphs where applicable. These optimizations reduce the cost of each denoising step.</p>
+<h4>1.2. Inter-Request Optimization</h4>
+<p>In a serving environment, requests arrive at different times and have different prompt and response lengths. Unlike autoregressive generation, continuous diffusion also requires maintaining a separate evolving latent state for each request. We adapt SGLang's batching and KV cache management to support this generation process. KV states from committed tokens can be reused, while temporary KV states produced during denoising are managed separately.</p>
+<p>Multiple requests share batched model execution without interfering with each other's diffusion states. At block boundaries, the scheduler can admit new requests and remove completed ones without waiting for the entire batch to finish.</p>
+<h3>2. Self-Speculative Decoding</h3>
+<p>The distilled Sigma-3B model proposes a 32-token draft in one diffusion pass. A causal pass of the same model verifies the draft with its autoregressive head, accepting the longest matching prefix and emitting the next greedy token. SGLang reuses the verified prefix's KV cache, fuses encoding of the extra token into the next draft pass, and uses separate CUDA Graphs for drafting and verification. Our implementation also supports batched execution across multiple requests with independent verification and KV cache management.</p>
+</section>
+<section id="results">
+<h2>Results</h2>
+<h3>1. Diffusion-Only Decoding</h3>
+<p>We benchmark Nemotron-Labs-Sigma-3B-Instruct on a single NVIDIA A100 80GB GPU using AIPerf with DDIM-8 sampling and BF16 precision. We compare three implementations: the Hugging Face reference, SGLang with intra-request optimizations (Intra-only), and SGLang with both intra- and inter-request optimizations (Combined). Both workloads use closed-loop load generation with client concurrency ranging from 1 to 32. We test Hugging Face and Intra-only under serial execution (batch size 1) and static batching (maximum batch size 8). Combined uses continuous batching with a maximum batch size of 8. We report aggregate output token throughput and mean end-to-end request latency. Each configuration is evaluated over three independent runs.</p>
+<p>The figure below compares Combined (our fully optimized engine) with HF-8 (Hugging Face with a maximum batch size of 8). See our <a href="https://github.com/qilong-cs/sglang-cdlm-inference">GitHub repository</a> for the complete results across all five configurations, additional figures, and reproduction instructions.</p>
+<figure class="wide"><img src="./figures/cdlm_throughput.png" alt="DDIM-8 serving throughput on A100 for Synthetic and ShareGPT workloads, comparing Combined and HF-8 at client concurrency 1 through 32." width="4200" height="2160" loading="lazy"></figure>
+<h4>1.1. Synthetic Workloads</h4>
+<p>We start with a controlled workload where both input and output lengths are fixed at 256 tokens. Without cross-request batching, our intra-request optimizations reduce single-request latency from 4.01 to 0.85 seconds, a <strong>4.70× speedup</strong> over Hugging Face. Under serial execution, the speedup ranges from 4.64× to 5.13× across different client concurrency levels.</p>
+<h4>1.2. ShareGPT Workloads</h4>
+<p>We also benchmark on ShareGPT to study performance under more realistic serving conditions. Requests have different prompt lengths and can terminate naturally upon generating an EOS token. The maximum generation length is 512 tokens. At client concurrency 32, Combined achieves a peak throughput of 726.6 tokens/s, <strong>3.20× that of HF-8</strong> and <strong>33.9% higher than Intra-only</strong>.</p>
+<p>Combined can also serve more concurrent requests without increasing mean latency relative to the HF-8 operating point at concurrency 8. At concurrency 32, Combined increases throughput from 221.0 to 726.6 tokens/s while maintaining a similar mean latency (7.68 vs. 7.32 seconds), achieving <strong>3.29× the throughput at comparable mean latency</strong>.</p>
+<h3>2. Self-Speculative Decoding</h3>
+<p>We benchmark Nemotron-Labs-Sigma-distill-spec-3B on a single NVIDIA H200 using BF16 precision at client concurrency 32. The original Hugging Face self-speculative decoding implementation only supports batch size 1 (B=1), whereas our optimized SGLang implementation supports batched execution and is evaluated with a maximum batch size of 4. Each workload used 64 timed requests per backend with seed 17.</p>
+<figure class="wide"><img src="./figures/cdlm_self_spec_throughput.png" alt="Self-speculative decoding throughput on H200: Synthetic 308.3 versus 2,877.8 output tokens per second, ShareGPT 204.3 versus 2,011.3 output tokens per second." width="4200" height="2160" loading="lazy"></figure>
+<p>On Synthetic, SGLang increased throughput from 308.3 to 2,877.8 output tokens/s (<strong>9.33×</strong>). On ShareGPT, it increased throughput from 204.3 to 2,011.3 output tokens/s (<strong>9.84×</strong>).</p>
+</section>
+<section id="to-be-done"><h2>To Be Done</h2><ul>
+<li><strong>Broader Model Validation:</strong> Our current evaluation focuses on SIGMA-3B. Other model variants, including SIGMA-8B, have yet to be thoroughly tested.</li>
+<li><strong>Low-Level Numerical Issues:</strong> Improve numerical stability and batch invariance. Although numerical differences may affect generated token sequences, our evaluations to date have not shown noticeable degradation in generation quality.</li>
+</ul></section>
+<section id="looking-ahead"><h2>Looking Ahead</h2>
+<p>Most existing LLM serving systems are designed for autoregressive generation. Continuous diffusion introduces different computational patterns and raises new questions about how to execute denoising steps, manage latent states, and schedule concurrent requests.</p>
+<p>Bringing SIGMA to SGLang is our first step in this direction. We are particularly interested in how continuous diffusion models and generation algorithms can be designed together with the systems that run them.</p>
+<p>We hope this release will be useful to researchers working on continuous diffusion language models. Feedback and contributions are welcome!</p>
+</section>
+<section id="contributions"><h2>Contributions</h2>
+<p>Qilong Wang led the project and was responsible for the overall system design and implementation, including inter-request optimization. Shubham Parashar contributed to intra-request optimization. Wendi Yu contributed to self-speculative decoding. Atharv Chagi contributed to the initial system setup. Shuiwang Ji and Dileep Kalathil provided research guidance and supervision.</p>
+</section>
+<section id="citation"><h2>Citation</h2>
+<p>If you find this work useful, please consider citing our blog:</p>
+<div class="citation"><div class="citation-head"><span>BibTeX</span><button class="copy" id="copy-citation" type="button">Copy</button></div><pre><code id="bibtex">@misc{dive_sigma_sglang_2026,
+  title  = {{Towards Super-fast Serving of Continuous Diffusion Language Models}},
+  author = {Wang, Qilong and Parashar, Shubham and Yu, Wendi and Chagi, Atharv and Kalathil, Dileep and Ji, Shuiwang},
+  year   = {2026},
+  url    = {https://github.com/qilong-cs/sglang-cdlm-inference-blog}
+}</code></pre></div>
+</section>
+</article></main>
+<footer>Texas A&amp;M University · <a href="https://github.com/qilong-cs/sglang-cdlm-inference">Code</a> · <a href="#top">Back to top ↑</a></footer>
+<script>
+  document.getElementById('copy-citation').addEventListener('click', async function () {
+    const code = document.getElementById('bibtex');
+    try { await navigator.clipboard.writeText(code.textContent); this.textContent = 'Copied!'; }
+    catch (_) { const range = document.createRange(); range.selectNodeContents(code); const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); this.textContent = 'Selected — copy'; }
+    setTimeout(() => { this.textContent = 'Copy'; }, 2000);
+  });
+</script>
+</body>
+</html>
